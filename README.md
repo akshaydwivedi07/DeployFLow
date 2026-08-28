@@ -74,6 +74,13 @@ targeting `main`. It installs the development dependencies, checks Ruff
 linting, checks Ruff formatting, and runs the unit tests. A green workflow means
 all checks passed; a red workflow means at least one check needs attention.
 
+After those checks pass, the workflow builds the production image from
+`Dockerfile`. Pull requests build the image without publishing it. A push to
+`main` publishes the image to GHCR as
+`ghcr.io/akshaydwivedi07/deployflow`, tagged only with the full commit SHA.
+The workflow uses the repository's `GITHUB_TOKEN` and limits package write
+permission to the container job.
+
 ## Checks
 
 ```powershell
