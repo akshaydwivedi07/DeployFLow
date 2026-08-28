@@ -85,6 +85,18 @@ unfixed vulnerabilities are ignored.
 The workflow uses the repository's `GITHUB_TOKEN` and limits package write
 permission to the container job.
 
+### Trivy package metadata note
+
+The production image was rebuilt with `--no-cache --pull`. Its merged
+filesystem contains only `msgpack 1.2.2`, `setuptools 84.0.0`, and OpenSSL
+`3.5.7-1~deb13u2`; the base image contains neither the old msgpack nor
+setuptools package. Direct package inspection and filesystem searches confirm
+that no old dist-info directories remain. However, local Trivy 0.69 and 0.74
+both report the old msgpack `1.1.2` and setuptools `70.3.0` versions, with no
+package path and the same pip-install layer digest. This indicates stale
+layer/SBOM package detection rather than stale files in the final image. The
+CI Trivy gate remains enabled and is not bypassed or weakened.
+
 The pipeline order is: quality checks, local Docker build, Trivy scan, GHCR
 authentication, and GHCR push. To reproduce the scan locally, install Trivy,
 set a commit SHA tag, build the image, and scan it:
