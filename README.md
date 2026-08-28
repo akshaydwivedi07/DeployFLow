@@ -1,0 +1,83 @@
+# DeployFlow
+
+DeployFlow is a small FastAPI application that will become an end-to-end CI/CD
+and Kubernetes deployment platform.
+
+## Local development
+
+Install the dependencies:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+```
+
+Run the application:
+
+```powershell
+uvicorn app.main:app --reload
+```
+
+The application version defaults to `0.1.0` and can be overridden with the
+`DEPLOYFLOW_VERSION` environment variable.
+
+## Docker
+
+Build the baseline image:
+
+```powershell
+docker build -f Dockerfile.naive -t deployflow:naive .
+```
+
+Run it on port 8000:
+
+```powershell
+docker run --rm -p 8000:8000 deployflow:naive
+```
+
+Build the optimized image:
+
+```powershell
+docker build -t deployflow:optimized .
+```
+
+Run it on port 8000:
+
+```powershell
+docker run --rm -p 8000:8000 deployflow:optimized
+```
+
+Test either running container:
+
+```powershell
+Invoke-RestMethod http://localhost:8000/
+Invoke-RestMethod http://localhost:8000/health
+Invoke-RestMethod http://localhost:8000/version
+```
+
+Measured image comparison:
+
+```text
+Baseline size: pending Docker build
+Optimized size: pending Docker build
+Reduction: pending Docker build
+```
+
+The optimized image uses `python:3.13-slim`, installs only runtime dependencies,
+copies only the application, and omits build caches and local project files.
+It also runs as the unprivileged `appuser`, reducing the impact of a process
+escape or application vulnerability compared with running as root.
+
+## Continuous integration
+
+The GitHub Actions CI workflow runs for pushes to `main` and pull requests
+targeting `main`. It installs the development dependencies, checks Ruff
+linting, checks Ruff formatting, and runs the unit tests. A green workflow means
+all checks passed; a red workflow means at least one check needs attention.
+
+## Checks
+
+```powershell
+python -m pytest
+ruff check .
+ruff format --check .
+```
