@@ -75,11 +75,26 @@ linting, checks Ruff formatting, and runs the unit tests. A green workflow means
 all checks passed; a red workflow means at least one check needs attention.
 
 After those checks pass, the workflow builds the production image from
-`Dockerfile`. Pull requests build the image without publishing it. A push to
-`main` publishes the image to GHCR as
-`ghcr.io/akshaydwivedi07/deployflow`, tagged only with the full commit SHA.
+`Dockerfile`, scans it with Trivy, and publishes it only after the scan passes.
+Pull requests build and scan the image without publishing it. A push to `main`
+publishes the scanned image to GHCR as
+`ghcr.io/akshaydwivedi07/deployflow:<FULL_COMMIT_SHA>`, tagged only with the
+full commit SHA. HIGH and CRITICAL vulnerabilities are included in the report;
+CRITICAL vulnerabilities with an available fix block publication, while
+unfixed vulnerabilities are ignored.
 The workflow uses the repository's `GITHUB_TOKEN` and limits package write
 permission to the container job.
+
+The pipeline order is: quality checks, local Docker build, Trivy scan, GHCR
+authentication, and GHCR push. To reproduce the scan locally, install Trivy,
+set a commit SHA tag, build the image, and scan it:
+
+```powershell
+$CommitSha = git rev-parse HEAD
+$Image = "ghcr.io/akshaydwivedi07/deployflow:$CommitSha"
+docker build -t $Image .
+trivy image --format table --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 $Image
+```
 
 ## Checks
 
